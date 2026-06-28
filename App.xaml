@@ -1,0 +1,72 @@
+# CanteenApp — WPF приложение «Столовая»
+
+## Структура проекта
+
+```
+CanteenApp/
+├── App.xaml / App.xaml.cs
+├── MainWindow.xaml / .cs        ← NavigationWindow с Frame
+├── Pages/
+│   ├── MenuPage.xaml / .cs      ← Страница 1: список блюд и комбо
+│   ├── BuildTrayPage.xaml / .cs ← Страница 2: составить поднос
+│   ├── CheckoutPage.xaml / .cs  ← Страница 3: место + оплата
+│   └── ConfirmationPage.xaml / .cs  ← Страница 4: подтверждение
+├── Core/
+│   └── Core.cs                  ← Работа с БД (EF5)
+├── Database_Script.sql          ← Скрипт создания БД в SSMS
+└── CanteenApp.csproj
+```
+
+---
+
+## Шаг 1 — Создать БД
+
+1. Открыть **SSMS**, подключиться к серверу.
+2. Выполнить `Database_Script.sql` целиком (`F5`).
+3. БД `CanteenDB` создана с тестовыми данными.
+
+---
+
+## Шаг 2 — Подключить БД в Visual Studio через ADO.NET EDM
+
+1. Открыть проект в VS (2013/2015/2019).
+2. Убедиться, что установлен NuGet-пакет **EntityFramework 5.0.0**:
+   ```
+   Tools → NuGet Package Manager → Manage NuGet Packages
+   Install: EntityFramework 5.0.0
+   ```
+3. В Solution Explorer ПКМ на проекте →
+   **Add → New Item → Data → ADO.NET Entity Data Model**.
+4. Имя файла: `CanteenDBModel.edmx`.
+5. Мастер: **EF Designer from database**.
+6. Новое подключение → выбрать сервер → база данных `CanteenDB`.
+7. Сохранить строку подключения как **`CanteenDBEntities`** (именно такое
+   имя использует `Core.cs` в методе `Ctx()`).
+8. Выбрать **Entity Framework 5.0**.
+9. Отметить все таблицы → Finish.
+
+VS сгенерирует:
+- `CanteenDBModel.edmx` — схема
+- `CanteenDBEntities` (DbContext) — класс контекста
+- Классы-сущности: `Dishes`, `DishTypes`, `Combos`, `Seats`,
+  `PaymentMethods`, `Orders`, `OrderDishes`, `OrderCombos`, `ComboDishes`
+
+> ⚠️ Если имя контекста отличается от `CanteenDBEntities` —
+> поменяй его в `Core/Core.cs` в методе `Ctx()`.
+
+---
+
+## Шаг 3 — Запустить
+
+`F5` — приложение откроется на странице меню.
+
+---
+
+## Навигация
+
+| Страница          | Что делает                                           |
+|-------------------|------------------------------------------------------|
+| **MenuPage**      | Показывает все блюда по типам и готовые комбо        |
+| **BuildTrayPage** | Выбор по одному блюду каждого типа (можно пропустить)|
+| **CheckoutPage**  | Выбор свободного места и способа оплаты; сдача       |
+| **ConfirmationPage** | Подтверждение с деталями заказа                   |

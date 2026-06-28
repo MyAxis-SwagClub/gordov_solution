@@ -1,0 +1,40 @@
+<Page x:Class="CanteenApp.Pages.ConfirmationPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{StaticResource LightBgBrush}"
+      Title="Заказ принят">
+
+    <Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MaxWidth="420">
+
+            <!-- Иконка -->
+            <TextBlock Text="✅" FontSize="64" HorizontalAlignment="Center"
+                       Margin="0,0,0,16"/>
+
+            <TextBlock Text="Заказ принят!" FontSize="28" FontWeight="Bold"
+                       Foreground="{StaticResource PrimaryBrush}"
+                       HorizontalAlignment="Center" Margin="0,0,0,24"/>
+
+            <!-- Детали заказа -->
+            <Border Background="White" CornerRadius="10" Padding="20"
+                    BorderBrush="{StaticResource AccentBrush}" BorderThickness="2">
+                <StackPanel>
+                    <TextBlock x:Name="TxtSeat"   FontSize="15" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="TxtPayment" FontSize="15" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="TxtTotal"  FontSize="15" Margin="0,0,0,8"/>
+                    <!-- Строка сдачи — видна только при оплате наличными -->
+                    <TextBlock x:Name="TxtChange" FontSize="15" FontWeight="Bold"
+                               Foreground="{StaticResource PrimaryBrush}"
+                               Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+
+            <Button Content="← Вернуться в меню"
+                    Style="{StaticResource GreenButton}"
+                    FontSize="15" Margin="0,24,0,0"
+                    HorizontalAlignment="Center"
+                    Click="BtnBack_Click"/>
+        </StackPanel>
+    </Grid>
+</Page>

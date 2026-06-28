@@ -1,0 +1,66 @@
+<Page x:Class="CanteenApp.Pages.MenuPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{StaticResource LightBgBrush}"
+      Title="Меню">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ─── Заголовок + TabControl ────────────────────────────────────── -->
+        <TextBlock Grid.Row="0" Text="Меню и готовые комбо"
+                   FontSize="20" FontWeight="Bold"
+                   Foreground="{StaticResource TextBrush}" Margin="0,0,0,12"/>
+
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+
+            <!-- ── Вкладка "Все блюда" ─────────────────────────────────── -->
+            <TabItem Header="Все блюда">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <!-- Сюда динамически добавим карточки блюд по типам -->
+                    <StackPanel x:Name="AllDishesPanel" Margin="4"/>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ── Вкладка "Готовые комбо" ──────────────────────────────── -->
+            <TabItem Header="Готовые комбо">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="CombosPanel" Margin="4">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Карточка комбо -->
+                                <Border Style="{StaticResource DishCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="16" FontWeight="Bold"
+                                                   Foreground="{StaticResource PrimaryBrush}"/>
+                                        <TextBlock Text="{Binding Description}"
+                                                   Foreground="{StaticResource SubTextBrush}"
+                                                   TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        <TextBlock FontSize="15" Margin="0,6,0,0">
+                                            <Run Text="Цена: " Foreground="{StaticResource SubTextBrush}"/>
+                                            <Run Text="{Binding Price, StringFormat={}{0:N2} ₽}"
+                                                 FontWeight="Bold"
+                                                 Foreground="{StaticResource PrimaryBrush}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- ─── Кнопка составить поднос ───────────────────────────────────── -->
+        <Button Grid.Row="2" Content="🛒  Составить свой поднос"
+                Style="{StaticResource GreenButton}"
+                FontSize="16" Margin="0,16,0,0"
+                HorizontalAlignment="Center"
+                Click="BtnBuildTray_Click"/>
+    </Grid>
+</Page>

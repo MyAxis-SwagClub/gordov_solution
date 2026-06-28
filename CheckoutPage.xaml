@@ -1,0 +1,97 @@
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using CanteenApp.Core;
+
+namespace CanteenApp.Pages
+{
+    public partial class MenuPage : Page
+    {
+        public MenuPage()
+        {
+            InitializeComponent();
+            LoadDishes();
+            LoadCombos();
+        }
+
+        // ─── Загружаем блюда, группируем по типу ──────────────────────────
+        private void LoadDishes()
+        {
+            var dishes = Core.GetAllDishes(); // запрос в БД
+            var types  = Core.GetDishTypes();
+
+            foreach (var type in types)
+            {
+                var group = dishes.Where(d => d.DishTypeId == type.Id).ToList();
+                if (!group.Any()) continue;
+
+                // Заголовок типа
+                AllDishesPanel.Children.Add(new TextBlock
+                {
+                    Text       = type.TypeName,
+                    FontSize   = 17,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(46,125,50)),
+                    Margin     = new Thickness(4, 10, 0, 4)
+                });
+
+                // Горизонтальная панель карточек для каждого типа
+                var wrap = new WrapPanel();
+                foreach (var dish in group)
+                {
+                    var card = BuildDishCard(dish.Name, dish.Price);
+                    wrap.Children.Add(card);
+                }
+                AllDishesPanel.Children.Add(wrap);
+            }
+        }
+
+        // ─── Строим карточку блюда (только для отображения) ───────────────
+        private Border BuildDishCard(string name, decimal price)
+        {
+            var border = new Border
+            {
+                Width           = 180,
+                Background      = Brushes.White,
+                CornerRadius    = new CornerRadius(8),
+                Padding         = new Thickness(12),
+                Margin          = new Thickness(6),
+                BorderBrush     = new SolidColorBrush(System.Windows.Media.Color.FromRgb(200,230,201)),
+                BorderThickness = new Thickness(2)
+            };
+
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock
+            {
+                Text        = name,
+                FontWeight  = FontWeights.Bold,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground  = new SolidColorBrush(System.Windows.Media.Color.FromRgb(33,33,33))
+            });
+            sp.Children.Add(new TextBlock
+            {
+                Text       = $"{price:N2} ₽",
+                Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(46,125,50)),
+                FontSize   = 14,
+                Margin     = new Thickness(0,6,0,0)
+            });
+
+            border.Child = sp;
+            return border;
+        }
+
+        // ─── Загружаем комбо ───────────────────────────────────────────────
+        private void LoadCombos()
+        {
+            CombosPanel.ItemsSource = Core.GetAllCombos();
+        }
+
+        // ─── Переход на страницу составления подноса ───────────────────────
+        private void BtnBuildTray_Click(object sender, RoutedEventArgs e)
+        {
+            var win = (MainWindow)Window.GetWindow(this);
+            win.NavigateTo(new BuildTrayPage());
+        }
+    }
+}

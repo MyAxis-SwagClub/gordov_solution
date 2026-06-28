@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using CanteenApp.Core;
+
+namespace CanteenApp.Pages
+{
+    public partial class BuildTrayPage : Page
+    {
+        public BuildTrayPage()
+        {
+            InitializeComponent();
+            LoadDishesIntoComboBoxes();
+
+            // Пересчитываем итог при каждом изменении выбора
+            CmbSoup.SelectionChanged  += (s, e) => UpdateTotal();
+            CmbMain.SelectionChanged  += (s, e) => UpdateTotal();
+            CmbSalad.SelectionChanged += (s, e) => UpdateTotal();
+            CmbDrink.SelectionChanged += (s, e) => UpdateTotal();
+        }
+
+        // ─── Заполняем комбобоксы данными из БД ──────────────────────────
+        private void LoadDishesIntoComboBoxes()
+        {
+            var types = Core.GetDishTypes(); // список типов из БД
+
+            // Ищем Id каждого типа по имени
+            int idSoup  = types.First(t => t.TypeName == "Суп").Id;
+            int idMain  = types.First(t => t.TypeName == "Второе").Id;
+            int idSalad = types.First(t => t.TypeName == "Салат").Id;
+            int idDrink = types.First(t => t.TypeName == "Питьё").Id;
+
+            // Первый элемент — пустой вариант («не выбрано»)
+            FillCombo(CmbSoup,  idSoup);
+            FillCombo(CmbMain,  idMain);
+            FillCombo(CmbSalad, idSalad);
+            FillCombo(CmbDrink, idDrink);
+        }
+
+        private void FillCombo(ComboBox cmb, int typeId)
+        {
+            var dishes = Core.GetDishesByType(typeId);
+
+            // Добавляем пустую строку для «пропустить»
+            var items = new List<object> { new { Id = 0, Name = "— не выбрано —" } };
+            items.AddRange(dishes.Cast<object>());
+            cmb.ItemsSource = items;
+            cmb.SelectedIndex = 0; // по умолчанию «не выбрано»
+        }
+
+        // ─── Подсчёт итоговой суммы ──────────────────────────────────────
+        private void UpdateTotal()
+        {
+            decimal total = 0;
+            total += GetSelectedPrice(CmbSoup);
+            total += GetSelectedPrice(CmbMain);
+            total += GetSelectedPrice(CmbSalad);
+            total += GetSelectedPrice(CmbDrink);
+            TxtTotal.Text = $"{total:N2} ₽";
+        }
+
+        private decimal GetSelectedPrice(ComboBox cmb)
+        {
+            // Если выбрано что-то настоящее — берём цену через рефлексию
+            if (cmb.SelectedItem is Dishes dish)
+                return dish.Price;
+            return 0;
+        }
+
+        // ─── Переход к оформлению заказа ─────────────────────────────────
+        private void BtnCheckout_Click(object sender, RoutedEventArgs e)
+        {
+            // Собираем Id выбранных блюд (игнорируем пустые слоты)
+            var selectedIds = new List<int>();
+            AddIfSelected(CmbSoup,  selectedIds);
+            AddIfSelected(CmbMain,  selectedIds);
+            AddIfSelected(CmbSalad, selectedIds);
+            AddIfSelected(CmbDrink, selectedIds);
+
+            var win = (MainWindow)Window.GetWindow(this);
+            win.NavigateTo(new CheckoutPage(selectedIds));
+        }
+
+        private void AddIfSelected(ComboBox cmb, List<int> ids)
+        {
+            if (cmb.SelectedItem is Dishes dish)
+                ids.Add(dish.Id);
+        }
+    }
+}

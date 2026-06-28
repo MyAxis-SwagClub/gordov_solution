@@ -1,0 +1,37 @@
+using System.Windows;
+using System.Windows.Controls;
+using CanteenApp.Core;
+
+namespace CanteenApp.Pages
+{
+    public partial class ConfirmationPage : Page
+    {
+        public ConfirmationPage(Orders order, decimal? cashGiven)
+        {
+            InitializeComponent();
+            ShowOrderDetails(order, cashGiven);
+        }
+
+        private void ShowOrderDetails(Orders order, decimal? cashGiven)
+        {
+            // order уже содержит навигационные свойства Seats и PaymentMethods,
+            // поэтому дополнительный запрос не нужен
+            TxtSeat.Text    = $"Место:       {order.Seats.SeatNumber}";
+            TxtPayment.Text = $"Оплата:      {order.PaymentMethods.MethodName}";
+            TxtTotal.Text   = $"К оплате:    {order.TotalAmount:N2} ₽";
+
+            // Показываем сдачу только если платили наличкой
+            if (order.Change.HasValue)
+            {
+                TxtChange.Text       = $"Сдача:       {order.Change.Value:N2} ₽";
+                TxtChange.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void BtnBack_Click(object sender, RoutedEventArgs e)
+        {
+            var win = (MainWindow)Window.GetWindow(this);
+            win.NavigateTo(new MenuPage());
+        }
+    }
+}
